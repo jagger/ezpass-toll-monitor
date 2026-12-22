@@ -92,8 +92,8 @@ if ($bodyText -match 'Discount-eligible tolls:\s*(\d+)') {
 # Extract total amount from body
 $totalAmount = 0.0
 if ($bodyText -match 'Toll:\s*\$([0-9.]+)') {
-    # Sum all toll amounts
-    $tollAmounts = [regex]::Matches($bodyText, 'Toll:\s*\$([0-9.]+)')
+    # Sum discount-eligible toll amounts only
+    $tollAmounts = [regex]::Matches($bodyText, 'Toll:\s*\$([0-9.]+)(?![0-9.]| \[Not Eligible\])')
     foreach ($match in $tollAmounts) {
         $totalAmount += [decimal]$match.Groups[1].Value
     }
