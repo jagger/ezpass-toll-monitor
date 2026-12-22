@@ -117,9 +117,9 @@ if ! $should_notify; then
     exit 0
 fi
 
-# Extract total amount from body for subject line
+# Sum discount-eligible toll amounts for the subject line
 total_amount="0.00"
-toll_amounts=$(echo "$body_text" | grep -oP 'Toll: \$([0-9.]+)' | grep -oP '[0-9.]+' || true)
+toll_amounts=$(echo "$body_text" | grep -v '\[Not Eligible\]' | grep -oP 'Toll: \$([0-9.]+)' | grep -oP '[0-9.]+' || true)
 if [[ -n "$toll_amounts" ]]; then
     total_amount=$(echo "$toll_amounts" | awk '{ sum += $1 } END { printf "%.2f", sum }')
 fi

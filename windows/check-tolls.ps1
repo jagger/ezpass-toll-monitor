@@ -88,6 +88,17 @@ function Save-SecureConfig {
     $Config | Export-Clixml -Path $configFile -Force
 }
 
+# Debug pages go beside the config: the install folder is read-only for the scheduled task
+function Get-DebugPath {
+    param([string]$Name)
+
+    if (-not (Test-Path $configDir)) {
+        New-Item -Path $configDir -ItemType Directory -Force | Out-Null
+    }
+
+    return Join-Path $configDir $Name
+}
+
 # Load config file if it exists
 $secureConfig = Get-SecureConfig
 
@@ -237,7 +248,7 @@ if ($loginPage.Content -match 'currently unavailable|We''re Sorry') {
     }
 
     # Save error page for debugging
-    $debugFile = "service-unavailable-debug.html"
+    $debugFile = Get-DebugPath "service-unavailable-debug.html"
     $loginPage.Content | Set-Content -Path $debugFile -Encoding UTF8
 
     if ($Verbose) {
@@ -260,7 +271,7 @@ if (-not $tokenMatch.Success) {
     }
 
     # Save login page for debugging
-    $debugFile = "login-page-debug.html"
+    $debugFile = Get-DebugPath "login-page-debug.html"
     $loginPage.Content | Set-Content -Path $debugFile -Encoding UTF8
     Write-Host "Login page saved to: $debugFile for debugging" -ForegroundColor Yellow
 
@@ -428,7 +439,7 @@ $csvData = $csvResponse.Content
 if ($csvData -match '(?i)<html|<!DOCTYPE') {
     Write-Host "Error: Received HTML instead of CSV data (possible login failure)" -ForegroundColor Red
     if ($Verbose) {
-        $debugFile = "csv-debug.html"
+        $debugFile = Get-DebugPath "csv-debug.html"
         $csvData | Set-Content -Path $debugFile -Encoding UTF8
         Write-Host "[VERBOSE] HTML response saved to: $debugFile" -ForegroundColor Gray
     }
